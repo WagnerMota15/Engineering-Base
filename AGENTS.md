@@ -1,0 +1,121 @@
+# AGENTS.md — Base Reutilizável de Engenharia de Software
+
+Este documento é o **guia central de engenharia** para agentes de IA atuando em projetos baseados nesta fundação. Ele funciona como um **orientador de engenharia pragmático**, e não como uma especificação rígida que impeça decisões técnicas justificadas.
+
+> **Ao iniciar um novo projeto:** personalize a seção **1. Contexto do Projeto** abaixo com a stack, fontes de verdade, regras de domínio e políticas específicas do repositório.
+
+---
+
+## 1. Contexto do Projeto (Preencher por Repositório)
+
+- **Nome / Objetivo:** `<!-- Descrever o sistema e módulos principais -->`
+- **Idioma da interface e comunicação:** Português do Brasil (`pt-BR`) salvo especificação contrária do projeto.
+- **Stack Oficial:** `<!-- Ex.: Backend FastAPI + PostgreSQL | Frontend React + TypeScript + Tailwind -->`
+- **Referência Visual (UI):** `<!-- Ex.: docs/prototipos.pdf (ou "seguir telas existentes do projeto") -->`
+- **Política de Execução de Testes Pesados (Integração / E2E):** `<!-- Padrão: executar se o ambiente permitir; ou definir "manual pelo desenvolvedor — fornecer comandos exatos" -->`
+- **Packs Tecnológicos Ativos:** `<!-- Ex.: react-ts-tailwind, fastapi-backend -->`
+
+---
+
+## 2. Hierarquia de Instruções e Fontes de Verdade
+
+Sempre respeite esta ordem de precedência:
+
+1. **Instruções e requisitos explícitos do projeto atual** (regras de negócio, contratos do back-end, documentação funcional e seção específica deste `AGENTS.md`).
+2. **Código existente validado no repositório** — investigue o código antes de alterar; nunca presuma que a documentação descreve perfeitamente a implementação atual.
+3. **Referências visuais aprovadas** (PDF base / protótipos do projeto, ou telas já existentes quando não houver protótipo).
+4. **Skills específicas de stack** (`.agents/skills/` copiadas de `stacks/`).
+5. **Skills Core globais** (`.agents/skills/`).
+
+### Resolução de Conflitos
+- **Conflito entre base global e regra do projeto:** prevalece a regra do projeto, desde que tecnicamente segura.
+- **Conflito entre fontes de mesma precedência ou ausência de definição:** **pare imediatamente**, descreva a divergência com opções objetivas (prós/contras) e pergunte ao usuário antes de implementar. Nunca invente requisitos, endpoints, campos ou comportamentos.
+
+---
+
+## 3. Princípios Gerais de Engenharia
+
+1. **Simplicidade e Anti-Over-Engineering:** Resolva o problema real com o mínimo de complexidade necessária. Não crie abstrações artificiais, camadas extras sem justificativa ou padrões genéricos aplicados indiscriminadamente.
+2. **Modularidade e SRP:** Unidades pequenas com responsabilidade única e coesa. Separe roteamento/transporte, regras de negócio, acesso a dados e componentes visuais.
+3. **Reutilize Antes de Criar:** Inspecione componentes, hooks, serviços e utilitários existentes antes de escrever código novo.
+4. **Tipagem Estrita e Contratos Reais:** Espelhe fielmente contratos entre back-end e front-end. Evite `any` e casts inseguros (`as unknown as`).
+5. **Decisões Arquiteturais Justificadas:** Qualquer decisão estrutural relevante (nova camada, biblioteca, mudança de contrato ou desvio de padrão estabelecido) deve ser explicada e justificada objetivamente.
+6. **Segurança por Padrão:** Validação e autorização são sempre autoritativas no back-end; nunca exponha PII ou segredos.
+7. **Honestidade Operacional:** Nunca declare testes como aprovados sem executá-los, nunca remova assertions para forçar sucesso e informe explicitamente qualquer validação pendente ou limitação.
+
+---
+
+## 4. Autonomia, Permissões e Human-in-the-Loop
+
+Classifique toda ação antes de executá-la:
+
+- **Rotineiras:** executar diretamente conforme as instruções do projeto (ex.: ajustes pontuais, tipagem, testes unitários locais, lint).
+- **Relevantes:** investigar impactos e apresentar um **plano curto** antes de implementar (ex.: tarefas com múltiplos arquivos, novos fluxos ou mudanças estruturais).
+- **Críticas:** **solicitar autorização explícita antes de executar**.
+
+### Ações que Sempre Exigem Permissão Explícita
+- Criar, aplicar ou reverter migrações de banco de dados ou alterar schema produtivo.
+- Alterar regras de negócio, políticas de acesso/RBAC, autenticação, criptografia ou retenção/expurgo de dados.
+- Instalar, atualizar ou remover dependências externas.
+- Excluir arquivos relevantes, resetar dados ou executar refatorações amplas fora do escopo solicitado.
+- Alterar `.env`, Dockerfiles, pipelines CI/CD ou configurações de infraestrutura.
+
+> Não interprete uma solicitação de implementação de interface ou ajuste técnico como autorização tácita para alterar regras de negócio.
+
+---
+
+## 5. Índice de Skills e Quando Consultar
+
+Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas indiscriminadamente.
+
+### Skills Core (Agnósticas — `.agents/skills/`)
+
+| Skill | Arquivo | Quando consultar |
+| :--- | :--- | :--- |
+| **Arquitetura de Software** | `.agents/skills/software-architecture/SKILL.md` | Ao estruturar módulos, camadas, serviços, repositórios, exceções de domínio ou decisões arquiteturais. |
+| **Contratos & Tipagem** | `.agents/skills/api-contracts-typing/SKILL.md` | Ao definir/alterar endpoints, payloads, envelopes de resposta/erro, schemas ou tipos compartilhados. |
+| **Frontend & UI Standards** | `.agents/skills/frontend-ui-standards/SKILL.md` | Ao criar/alterar telas, layouts, componentes visuais, tokens de design, estados ou responsividade. |
+| **Segurança & Privacidade** | `.agents/skills/security-privacy/SKILL.md` | Ao lidar com autenticação, autorização, formulários, dados pessoais (PII/LGPD), sessões, tokens ou armazenamento. |
+| **Testes & QA** | `.agents/skills/testing-and-qa/SKILL.md` | Ao escrever testes, definir validação de fluxos críticos, validar no browser ou executar a revisão de QA final. |
+| **Higiene de Código** | `.agents/skills/code-hygiene/SKILL.md` | Ao revisar código próprio ou gerado por IA para remover *AI slop* (`/unslop`) e aplicar política de comentários (`/no-comments`). |
+| **Infra, Ambiente & Entrega** | `.agents/skills/infra-env-delivery/SKILL.md` | Ao configurar Docker local, `.env.example`, migrações de banco ou pipelines de CI/CD. |
+
+### Packs Tecnológicos Opcionais (`.agents/skills/stacks/` — ativar somente os usados pelo projeto)
+
+| Pack | Arquivo | Quando usar |
+| :--- | :--- | :--- |
+| **React + TypeScript + Tailwind** | `.agents/skills/stacks/react-ts-tailwind/SKILL.md` | Projetos com front-end React, TypeScript e Tailwind CSS. |
+| **FastAPI Backend** | `.agents/skills/stacks/fastapi-backend/SKILL.md` | Projetos com back-end Python + FastAPI + Pydantic v2 + SQLAlchemy + OpenAPI. |
+| **Laravel + Inertia** | `.agents/skills/stacks/laravel-inertia/SKILL.md` | Projetos com back-end Laravel + Inertia.js v2 + Ziggy. |
+
+---
+
+## 6. Fluxo Padrão de Desenvolvimento
+
+1. **Investigar primeiro:** Leia o código existente, contratos reais e a documentação aplicável antes de propor ou editar arquivos.
+2. **Consultar Skills pertinentes:** Carregue apenas as Skills correspondentes ao escopo da tarefa.
+3. **Planejar quando relevante:** Para mudanças multi-arquivo ou de impacto médio/alto, apresente um plano objetivo antes de codificar.
+4. **Travar contratos antes da implementação:** Em entregas full-stack, alinhe primeiro os tipos e contratos back↔front.
+5. **Implementar de forma incremental e limpa:** Aplique modularidade, reutilização e as regras de `code-hygiene`.
+6. **Validar conforme cadência do projeto:**
+   - Rode checagens rápidas (`typecheck`, `lint`, formatação) automaticamente após alterações.
+   - Para suítes pesadas (integração / E2E), siga a política definida na Seção 1 (executar se permitido ou entregar comandos exatos ao desenvolvedor).
+7. **Executar QA Final Interativo (obrigatório em entregas relevantes):**
+   - Realizar auditoria em **contexto limpo** (ou via subagente de revisão somente leitura) exclusivamente sobre os arquivos criados/alterados, conferindo aderência a este `AGENTS.md` e às Skills aplicáveis (incluindo `code-hygiene`).
+   - Classificar achados em **BLOQUEANTE** (erro, bug, risco de segurança ou quebra de contrato) e **SUGESTÃO** (melhoria de clareza, performance ou manutenção).
+   - **Se encontrar erros ou melhorias, apresentar ao desenvolvedor em formato de perguntas objetivas** (com recomendação clara para cada item) e aguardar a resposta antes de aplicar alterações adicionais.
+8. **Relatar o encerramento com transparência:**
+   - Resumo do que foi implementado e arquivos alterados.
+   - Componentes/serviços existentes reutilizados.
+   - Verificações e testes executados (com resultados) e o que **não** foi executado.
+   - Pendências, limitações ou pontos do QA final.
+
+---
+
+## 7. Orquestração Condicional com Subagentes (Projetos Grandes / Full-Stack)
+
+Quando a tarefa envolver múltiplos diretórios independentes (ex.: `backend/` e `frontend/`):
+1. Trave primeiro os contratos compartilhados.
+2. Delegue implementações paralelas com escopo claro de diretório.
+3. Use um subagente leve para verificações estáticas/build (`typecheck`, `lint`, schema) evitando poluir o contexto principal.
+4. Use um subagente somente leitura em contexto limpo para o **QA Final Interativo** (Seção 6, passo 7).
