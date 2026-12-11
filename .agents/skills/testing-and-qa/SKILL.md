@@ -35,22 +35,39 @@ Esta skill governa a garantia de qualidade de ponta a ponta — da escrita de te
 
 ---
 
-## 3. Cadência e Política de Execução
+## 3. TDD no Back-end (Fatias Verticais)
 
-### Checagens Rápidas (Sempre Automáticas pelo Agente)
-Após alterações relevantes de código, executar verificações rápidas de análise estática:
-- Typecheck (ex.: `npm run types` / `tsc --noEmit`).
-- Lint e formatação (ex.: `ruff check`, `npm run lint`, `./vendor/bin/pint --test`).
-- Evitar rodar `build` completo a cada micro-edição; rodar antes de concluir a entrega.
+Aplique **TDD (Red → Green → Refactor)** no desenvolvimento back-end para evitar código especulativo e garantir comportamento real desde o início:
 
-### Suítes Pesadas (Integração e E2E — Configurável por Projeto)
-- Consultar a política definida na Seção 1 do `AGENTS.md` do projeto:
-  - **Modo padrão:** executar os testes relevantes se o ambiente local suportar.
-  - **Modo manual (quando o projeto/ambiente restringir):** **não** rodar a suíte pesada automaticamente; fornecer os comandos exatos ao desenvolvedor para execução no terminal e aguardar o retorno para análise.
+### Onde aplicar
+- Regras de negócio e serviços (`services/`, domínio).
+- Endpoints / controllers e fluxos de integração.
+- Validadores, cálculos, mappers e correção de bugs (escrever primeiro o teste que reproduz o bug).
+
+### Onde pular (não forçar TDD)
+- Schemas/DTOs puros sem lógica condicional, arquivos de configuração/boilerplate e migrações de banco.
+
+### Ciclo em Fatias Verticais
+1. **Red:** Escreva **um único teste** para um comportamento específico pela interface pública (serviço ou endpoint) e execute-o para confirmar que falha pelo motivo esperado. Não escreva dezenas de testes antes de implementar.
+2. **Green:** Escreva apenas o código mínimo necessário para fazer esse teste passar, evitando mocks excessivos quando um teste de serviço/integração real for viável.
+3. **Refactor:** Com os testes verdes, simplifique o código (aplicando `code-hygiene`) e reexecute os testes. Repita para a próxima fatia.
 
 ---
 
-## 4. Diagnóstico de Falhas
+## 4. Cadência e Política de Execução
+
+### Checagens Rápidas e TDD Back-end (Automáticas pelo Agente)
+- **Análise estática:** rodar `typecheck`, `lint` e formatação (`npm run types`, `ruff check`, `npm run lint`, `./vendor/bin/pint --test`) após alterações relevantes; evitar rodar `build` completo a cada micro-edição (rodar antes de concluir).
+- **Testes Back-end no ciclo TDD:** o agente tem liberdade para **executar automaticamente testes unitários e de integração**, **desde que rodem contra ambiente/banco de teste isolado** (nunca contra dados produtivos ou compartilhados sem isolamento).
+
+### Suítes E2E Playwright (Configurável por Projeto)
+- Consultar a política definida na Seção 1 do `AGENTS.md` do projeto:
+  - **Modo padrão:** executar os testes E2E relevantes se o ambiente local suportar.
+  - **Modo manual (quando o projeto/ambiente restringir):** **não** rodar E2E automaticamente; fornecer os comandos exatos ao desenvolvedor para execução no terminal e aguardar o retorno para análise.
+
+---
+
+## 5. Diagnóstico de Falhas
 
 Quando um teste falhar:
 1. Identifique o teste e a assertion que falhou.
@@ -60,7 +77,7 @@ Quando um teste falhar:
 
 ---
 
-## 5. Checklist de Validação Visual no Navegador (Quando Houver UI)
+## 6. Checklist de Validação Visual no Navegador (Quando Houver UI)
 
 Sempre que concluir uma entrega visual relevante e houver ambiente rodando:
 - [ ] **Console limpo:** zero `console.error` ou exceções não tratadas.
@@ -69,7 +86,7 @@ Sempre que concluir uma entrega visual relevante e houver ambiente rodando:
 
 ---
 
-## 6. Protocolo Obrigatório: QA Final Interativo (Contexto Limpo)
+## 7. Protocolo Obrigatório: QA Final Interativo (Contexto Limpo)
 
 Antes de encerrar uma entrega ou módulo relevante:
 

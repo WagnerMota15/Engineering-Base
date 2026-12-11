@@ -20,6 +20,7 @@ Fundação modular de instruções (`AGENTS.md`) e Skills reutilizáveis (`.agen
 - **Documentação da Base:**
   - [`arquitetura-da-base.md`](arquitetura-da-base.md) — Responsabilidades sem sobreposição e extensibilidade.
   - [`guia-de-uso.md`](guia-de-uso.md) — Como adotar e adaptar a base em um projeto novo (full-stack, só front-end ou só back-end).
+  - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Orientações caso deseje colaborar com melhorias ou novos packs tecnológicos.
 
 ## Como usar em um novo projeto
 

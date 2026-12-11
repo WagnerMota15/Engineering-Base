@@ -12,7 +12,7 @@ Este documento é o **guia central de engenharia** para agentes de IA atuando em
 - **Idioma da interface e comunicação:** Português do Brasil (`pt-BR`) salvo especificação contrária do projeto.
 - **Stack Oficial:** `<!-- Ex.: Backend FastAPI + PostgreSQL | Frontend React + TypeScript + Tailwind -->`
 - **Referência Visual (UI):** `<!-- Ex.: docs/prototipos.pdf (ou "seguir telas existentes do projeto") -->`
-- **Política de Execução de Testes Pesados (Integração / E2E):** `<!-- Padrão: executar se o ambiente permitir; ou definir "manual pelo desenvolvedor — fornecer comandos exatos" -->`
+- **Política de Execução de Testes (E2E / Ambiente):** `<!-- Back-end TDD: unitários e integração em banco isolado rodam automaticamente; E2E Playwright: executar se o ambiente permitir ou "manual pelo desenvolvedor — fornecer comandos exatos" -->`
 - **Packs Tecnológicos Ativos:** `<!-- Ex.: react-ts-tailwind, fastapi-backend -->`
 
 ---
@@ -96,10 +96,12 @@ Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas
 2. **Consultar Skills pertinentes:** Carregue apenas as Skills correspondentes ao escopo da tarefa.
 3. **Planejar quando relevante:** Para mudanças multi-arquivo ou de impacto médio/alto, apresente um plano objetivo antes de codificar.
 4. **Travar contratos antes da implementação:** Em entregas full-stack, alinhe primeiro os tipos e contratos back↔front.
-5. **Implementar de forma incremental e limpa:** Aplique modularidade, reutilização e as regras de `code-hygiene`.
+5. **Implementar de forma incremental e limpa:**
+   - No **back-end**, aplicar **TDD em fatias verticais** (Red → Green → Refactor) para regras de negócio, endpoints/controllers, validadores e bugfixes (conforme `testing-and-qa`), executando automaticamente testes unitários e de integração em ambiente/banco isolado.
+   - Aplicar modularidade, reutilização e as regras de `code-hygiene`.
 6. **Validar conforme cadência do projeto:**
-   - Rode checagens rápidas (`typecheck`, `lint`, formatação) automaticamente após alterações.
-   - Para suítes pesadas (integração / E2E), siga a política definida na Seção 1 (executar se permitido ou entregar comandos exatos ao desenvolvedor).
+   - Rode checagens rápidas (`typecheck`, `lint`, formatação) e testes back-end (unitários e integração isolados) automaticamente após alterações.
+   - Para suítes **E2E (Playwright)**, siga a política definida na Seção 1 (executar se permitido ou entregar comandos exatos ao desenvolvedor).
 7. **Executar QA Final Interativo (obrigatório em entregas relevantes):**
    - Realizar auditoria em **contexto limpo** (ou via subagente de revisão somente leitura) exclusivamente sobre os arquivos criados/alterados, conferindo aderência a este `AGENTS.md` e às Skills aplicáveis (incluindo `code-hygiene`).
    - Classificar achados em **BLOQUEANTE** (erro, bug, risco de segurança ou quebra de contrato) e **SUGESTÃO** (melhoria de clareza, performance ou manutenção).
