@@ -23,7 +23,7 @@ Complementa as Skills Core (`software-architecture`, `api-contracts-typing`, `fr
 
 - Utilizar sempre `route('nome.da.rota', params)` via **Ziggy**; não escrever URLs manualmente quando existir rota nomeada.
 - Conferir nomes e parâmetros reais das rotas definidas em `routes/` antes de referenciá-las.
-- Utilizar `router.get` com `preserveState` e `preserveScroll` em filtros e listagens quando apropriado.
+- Utilizar `router.get` com `preserveState` e `preserveScroll` em filtros e listagens quando apropriado. Em buscas com debounce, incluir `replace: true` para não criar uma entrada no histórico do navegador a cada termo digitado.
 
 ---
 

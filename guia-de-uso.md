@@ -28,16 +28,26 @@ Da pasta `.agents/skills/stacks/` da base, copie para `.agents/skills/` do novo 
 
 > **Importante:** Não copie a pasta `stacks/` inteira para o projeto final, para evitar que o agente descubra e carregue packs de tecnologias que o projeto não usa.
 
-### Passo 3 — Personalizar o `AGENTS.md` do projeto
+### Passo 3 — Instalar a skill `frontend-design` (projetos com front-end)
+Na raiz do novo projeto, baixe a skill oficial da Anthropic:
+
+```bash
+npx skills add https://github.com/anthropics/skills --skill frontend-design
+```
+
+Ela é instalada em `.agents/skills/frontend-design/`. Serve de guia visual apenas quando não houver protótipo nem telas de referência (ver hierarquia na Seção 2 do `AGENTS.md`). Em projetos sem front-end, pule este passo e remova a linha correspondente do índice.
+
+### Passo 4 — Personalizar o `AGENTS.md` do projeto
 Preencha a **Seção 1 (Contexto do Projeto)** do `AGENTS.md`:
 - Nome e visão geral do sistema.
 - Stack oficial e bibliotecas homologadas.
 - Referência visual (caminho do PDF/protótipo, ou indicar *"seguir telas existentes"*).
 - Política de execução de testes pesados (automático vs. manual pelo desenvolvedor).
 - Invariantes de domínio inegociáveis do projeto (se houver).
+- Ajuste no índice o caminho dos packs copiados (ex.: `.agents/skills/stacks/react-ts-tailwind/SKILL.md` → `.agents/skills/stack-react-ts-tailwind/SKILL.md`).
 - Remova da tabela de índice do `AGENTS.md` qualquer Skill ou Pack não utilizado no repositório.
 
-### Passo 4 — Criar a Skill de Domínio do Projeto (Opcional, para projetos médios/grandes)
+### Passo 5 — Criar a Skill de Domínio do Projeto (Opcional, para projetos médios/grandes)
 Quando o projeto possuir regras de negócio extensas, tokens de marca específicos e contratos próprios:
 - Crie uma Skill dedicada do projeto em `.agents/skills/<nome-do-projeto>/SKILL.md`.
 - Se a documentação de domínio ficar grande (> 250 linhas), adote o padrão de **referências sob demanda** (originado no projeto Campistas):

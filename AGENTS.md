@@ -26,6 +26,7 @@ Sempre respeite esta ordem de precedência:
 3. **Referências visuais aprovadas** (PDF base / protótipos do projeto, ou telas já existentes quando não houver protótipo).
 4. **Skills específicas de stack** (`.agents/skills/` copiadas de `stacks/`).
 5. **Skills Core globais** (`.agents/skills/`).
+6. **Skills externas** (ex.: `frontend-design`) — orientam apenas o que os itens acima não definem.
 
 ### Resolução de Conflitos
 - **Conflito entre base global e regra do projeto:** prevalece a regra do projeto, desde que tecnicamente segura.
@@ -87,6 +88,12 @@ Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas
 | **React + TypeScript + Tailwind** | `.agents/skills/stacks/react-ts-tailwind/SKILL.md` | Projetos com front-end React, TypeScript e Tailwind CSS. |
 | **FastAPI Backend** | `.agents/skills/stacks/fastapi-backend/SKILL.md` | Projetos com back-end Python + FastAPI + Pydantic v2 + SQLAlchemy + OpenAPI. |
 | **Laravel + Inertia** | `.agents/skills/stacks/laravel-inertia/SKILL.md` | Projetos com back-end Laravel + Inertia.js v2 + Ziggy. |
+
+### Skills Externas (instaladas por projeto, não versionadas nesta base)
+
+| Skill | Arquivo | Quando consultar |
+| :--- | :--- | :--- |
+| **Frontend Design (Anthropic)** | `.agents/skills/frontend-design/SKILL.md` | Em projetos com front-end, ao criar telas **sem** protótipo aprovado nem telas existentes como referência. Havendo referência visual ou tokens, eles prevalecem. Se não estiver instalada, peça autorização para executar `npx skills add https://github.com/anthropics/skills --skill frontend-design`. |
 
 ---
 

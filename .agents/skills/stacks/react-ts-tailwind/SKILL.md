@@ -1,8 +1,8 @@
 ---
 name: stack-react-ts-tailwind
 description: >-
-  [Pack Tecnológico] Padrões específicos para projetos com React, TypeScript estrito, Tailwind CSS, lucide-react,
-  react-toastify e recharts. Copie para .agents/skills/ apenas em projetos que utilizam esta stack.
+  [Pack Tecnológico] Padrões específicos para projetos com React, TypeScript estrito, Tailwind CSS, Hugeicons,
+  react-toastify, recharts e React Bits. Copie para .agents/skills/ apenas em projetos que utilizam esta stack.
 ---
 
 # Pack Tecnológico: React + TypeScript + Tailwind CSS
@@ -21,7 +21,21 @@ Complementa as Skills Core (`frontend-ui-standards`, `api-contracts-typing`, `co
 
 ## 2. Bibliotecas Homologadas (Quando Aplicáveis)
 
-- **Ícones:** `lucide-react` (padronizar `size` e `strokeWidth` consistentes no projeto).
+- **Ícones:** Hugeicons, via `@hugeicons/react` + `@hugeicons/core-free-icons` (padronizar `size` e `strokeWidth` consistentes no projeto).
+  - Não usar o pacote `hugeicons-react` (descontinuado) nem `@hugeicons-pro/*` (exige licença paga).
+  - Projeto existente com outra biblioteca: mantê-la até o usuário pedir a migração; nunca misturar as duas.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+
+<HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.5} aria-hidden="true" />;
+```
+
+- **Componentes animados (quando necessário):** [React Bits](https://reactbits.dev), somente em páginas públicas (landing, login, onboarding) e **com autorização prévia do usuário**. Não usar em tabelas, formulários ou painéis.
+  - Instalar apenas o componente escolhido, na variante TypeScript + Tailwind (ex.: `npx shadcn@latest add @react-bits/BlurText-TS-TW`), informando ao pedir autorização quais dependências ele traz (ex.: `motion`, `gsap`, `three`).
+  - Adaptar cores aos tokens do projeto e garantir alternativa estática para `prefers-reduced-motion`.
+  - A licença (MIT + Commons Clause) permite uso em produto comercial, mas não revender ou redistribuir os componentes em si.
 - **Notificações:** `react-toastify` encapsulado em um helper/componente único (ex.: `lib/toast.ts` ou `<FlashToaster />`) para garantir estilo consistente e evitar múltiplos containers de toast.
 - **Gráficos / Dashboards (quando o projeto possuir):** `recharts` encapsulado em wrappers responsivos com `<ResponsiveContainer>` usando exclusivamente tokens de cor do Design System.
 - **Consumo HTTP em SPAs REST (quando aplicável):** `ApiClient` único tipado (ex.: `axios` ou `fetch`) + hooks com `@tanstack/react-query`, mantendo cache e invalidação fora dos componentes visuais.
@@ -93,7 +107,18 @@ export function getErrorMessage(error: unknown): string {
 
 ---
 
-## 5. Verificações Estáticas Recomendadas
+## 5. Busca, Senha e Spinner em React
+
+Implementação dos padrões definidos em `frontend-ui-standards` (seção 5):
+
+- **Busca:** manter o texto digitado em estado local e aplicar o debounce só ao valor que dispara a consulta (hook único, ex.: `useDebouncedValue(search, 400)`). Com `react-query`, incluir esse valor na `queryKey`, repassar o `signal` ao cliente HTTP e usar `placeholderData: keepPreviousData`.
+- **Limpar ("X"):** `Cancel01Icon` em `<button type="button" aria-label="Limpar busca">`. Se usar `<input type="search">`, ocultar o "X" nativo do navegador para não duplicar.
+- **Senha:** alternar `type` entre `password` e `text` com `ViewIcon` / `ViewOffIcon` em `<button type="button">`, com `aria-label` "Mostrar senha" / "Ocultar senha". Manter `autoComplete` correto (`current-password` ou `new-password`).
+- **Spinner:** componente único (ex.: `components/ui/spinner.tsx`) com `Loading03Icon` e `animate-spin`, acompanhado de `aria-busy` no elemento em processamento.
+
+---
+
+## 6. Verificações Estáticas Recomendadas
 
 - Durante desenvolvimento: `npm run types` (ou `npx tsc --noEmit`) e `npm run lint`.
 - Pré-entrega / pré-commit: `npm run types`, `npm run lint`, `npm run format:check` (se configurado) e `npm run build`.
