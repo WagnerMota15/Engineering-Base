@@ -13,6 +13,7 @@ Este documento é o **guia central de engenharia** para agentes de IA atuando em
 - **Stack Oficial:** `<!-- Ex.: Backend FastAPI + PostgreSQL | Frontend React + TypeScript + Tailwind -->`
 - **Referência Visual (UI):** `<!-- Ex.: docs/prototipos.pdf (ou "seguir telas existentes do projeto") -->`
 - **Política de Execução de Testes (E2E / Ambiente):** `<!-- Back-end TDD: unitários e integração em banco isolado rodam automaticamente; E2E Playwright: executar se o ambiente permitir ou "manual pelo desenvolvedor — fornecer comandos exatos" -->`
+- **Telas / Fluxos Críticos (QA no navegador):** `<!-- Ex.: login, cadastro, checkout. Informar URL local e onde obter o usuário de teste, sem escrever senhas aqui -->`
 - **Packs Tecnológicos Ativos:** `<!-- Ex.: react-ts-tailwind, fastapi-backend -->`
 
 ---
@@ -73,6 +74,7 @@ Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas
 
 | Skill | Arquivo | Quando consultar |
 | :--- | :--- | :--- |
+| **Alinhamento & Design** | `.agents/skills/design-alignment/SKILL.md` | Em features novas, mudanças estruturais ou requisitos ambíguos, antes de planejar ou codar. Pular em ajustes pontuais já especificados. |
 | **Arquitetura de Software** | `.agents/skills/software-architecture/SKILL.md` | Ao estruturar módulos, camadas, serviços, repositórios, exceções de domínio ou decisões arquiteturais. |
 | **Contratos & Tipagem** | `.agents/skills/api-contracts-typing/SKILL.md` | Ao definir/alterar endpoints, payloads, envelopes de resposta/erro, schemas ou tipos compartilhados. |
 | **Frontend & UI Standards** | `.agents/skills/frontend-ui-standards/SKILL.md` | Ao criar/alterar telas, layouts, componentes visuais, tokens de design, estados ou responsividade. |
@@ -94,6 +96,7 @@ Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas
 | Skill | Arquivo | Quando consultar |
 | :--- | :--- | :--- |
 | **Frontend Design (Anthropic)** | `.agents/skills/frontend-design/SKILL.md` | Em projetos com front-end, ao criar telas **sem** protótipo aprovado nem telas existentes como referência. Havendo referência visual ou tokens, eles prevalecem. Se não estiver instalada, peça autorização para executar `npx skills add https://github.com/anthropics/skills --skill frontend-design`. |
+| **Security Audit (Cloudflare)** | `.agents/skills/security-audit/SKILL.md` | Auditoria ativa de vulnerabilidades (complementa `security-privacy`, não a substitui). **Acionar:** ao finalizar um bloco de tarefas grandes (3+ tarefas ou módulo completo), no QA Final e sempre que alterar áreas sensíveis (auth, RBAC, pagamentos, uploads, PII/LGPD, criptografia ou segredos) usando modo focado/`pr-diff`. Reservar auditoria completa (`full`) para pedido explícito. Se não estiver instalada, peça autorização para executar `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit`. |
 
 ---
 
@@ -101,22 +104,25 @@ Consulte apenas as Skills relevantes para a tarefa atual — não carregue todas
 
 1. **Investigar primeiro:** Leia o código existente, contratos reais e a documentação aplicável antes de propor ou editar arquivos.
 2. **Consultar Skills pertinentes:** Carregue apenas as Skills correspondentes ao escopo da tarefa.
-3. **Planejar quando relevante:** Para mudanças multi-arquivo ou de impacto médio/alto, apresente um plano objetivo antes de codificar.
-4. **Travar contratos antes da implementação:** Em entregas full-stack, alinhe primeiro os tipos e contratos back↔front.
-5. **Implementar de forma incremental e limpa:**
+3. **Alinhar antes de planejar (quando novo/ambíguo):** Em funcionalidades novas, mudanças estruturais ou requisitos abertos, aplique `design-alignment` (perguntas uma por vez com recomendação + alternativas) e valide o design com o usuário antes de codificar.
+4. **Planejar quando relevante:** Para mudanças multi-arquivo ou de impacto médio/alto, apresente um plano objetivo antes de codificar.
+5. **Travar contratos antes da implementação:** Em entregas full-stack, alinhe primeiro os tipos e contratos back↔front.
+6. **Implementar de forma incremental e limpa:**
    - No **back-end**, aplicar **TDD em fatias verticais** (Red → Green → Refactor) para regras de negócio, endpoints/controllers, validadores e bugfixes (conforme `testing-and-qa`), executando automaticamente testes unitários e de integração em ambiente/banco isolado.
    - Aplicar modularidade, reutilização e as regras de `code-hygiene`.
-6. **Validar conforme cadência do projeto:**
+7. **Validar conforme cadência do projeto:**
    - Rode checagens rápidas (`typecheck`, `lint`, formatação) e testes back-end (unitários e integração isolados) automaticamente após alterações.
    - Para suítes **E2E (Playwright)**, siga a política definida na Seção 1 (executar se permitido ou entregar comandos exatos ao desenvolvedor).
-7. **Executar QA Final Interativo (obrigatório em entregas relevantes):**
+8. **Executar QA Final Interativo (obrigatório em entregas relevantes):**
    - Realizar auditoria em **contexto limpo** (ou via subagente de revisão somente leitura) exclusivamente sobre os arquivos criados/alterados, conferindo aderência a este `AGENTS.md` e às Skills aplicáveis (incluindo `code-hygiene`).
-   - Classificar achados em **BLOQUEANTE** (erro, bug, risco de segurança ou quebra de contrato) e **SUGESTÃO** (melhoria de clareza, performance ou manutenção).
+   - Ao finalizar **blocos grandes** (3+ tarefas ou módulo completo), no **QA Final** ou quando tocar **áreas sensíveis** (auth, RBAC, pagamentos, uploads, PII/LGPD, criptografia ou segredos), acionar a skill externa **`security-audit`** em modo focado/`pr-diff` (auditoria `full` apenas sob pedido explícito) e incorporar os achados nesta revisão (conforme `testing-and-qa`).
+   - Se a entrega envolver uma **tela importante do front-end**, também acessar a tela pelo navegador e simular o fluxo como usuário, procurando erros (conforme `testing-and-qa`).
+   - Classificar achados em **BLOQUEANTE** (erro, bug, fluxo que não se conclui, risco de segurança confirmado ou quebra de contrato) e **SUGESTÃO** (melhoria de clareza, usabilidade, performance, manutenção ou hipótese de segurança pendente de validação).
    - **Se encontrar erros ou melhorias, apresentar ao desenvolvedor em formato de perguntas objetivas** (com recomendação clara para cada item) e aguardar a resposta antes de aplicar alterações adicionais.
-8. **Relatar o encerramento com transparência:**
+9. **Relatar o encerramento com transparência:**
    - Resumo do que foi implementado e arquivos alterados.
    - Componentes/serviços existentes reutilizados.
-   - Verificações e testes executados (com resultados) e o que **não** foi executado.
+   - Verificações, testes e auditoria de segurança (`security-audit`, quando aplicável) executados com resultados — e o que **não** foi executado.
    - Pendências, limitações ou pontos do QA final.
 
 ---
@@ -127,4 +133,4 @@ Quando a tarefa envolver múltiplos diretórios independentes (ex.: `backend/` e
 1. Trave primeiro os contratos compartilhados.
 2. Delegue implementações paralelas com escopo claro de diretório.
 3. Use um subagente leve para verificações estáticas/build (`typecheck`, `lint`, schema) evitando poluir o contexto principal.
-4. Use um subagente somente leitura em contexto limpo para o **QA Final Interativo** (Seção 6, passo 7).
+4. Use um subagente somente leitura em contexto limpo para o **QA Final Interativo** (Seção 6, passo 8). "Somente leitura" vale para o código: na simulação de uso, ele pode operar a interface e gravar dados fictícios no ambiente de teste. Se o subagente não tiver acesso ao navegador, o agente principal executa a simulação.

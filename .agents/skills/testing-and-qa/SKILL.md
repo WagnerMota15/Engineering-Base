@@ -2,7 +2,8 @@
 name: testing-and-qa
 description: >-
   Estratégia de testes automatizados (unitário, integração, E2E Playwright), validação no navegador e protocolo
-  obrigatório de QA final interativo em contexto limpo. Consulte ao concluir fluxos relevantes ou revisar entregas.
+  obrigatório de QA final interativo em contexto limpo, com simulação de uso real no navegador em telas importantes.
+  Consulte ao concluir fluxos relevantes ou revisar entregas.
 ---
 
 # Skill: Testes Automatizados, Validação Browser e QA Final Interativo
@@ -93,12 +94,27 @@ Antes de encerrar uma entrega ou módulo relevante:
 1. **Auditoria em Contexto Limpo:**
    - Revise (preferencialmente via subagente somente leitura sem histórico da implementação) **exclusivamente os arquivos criados ou modificados** na entrega.
    - Verifique aderência ao `AGENTS.md`, arquitetura, contratos, segurança, testes e `code-hygiene` (`/unslop` e `/no-comments`).
-2. **Classificação dos Achados:**
-   - **BLOQUEANTE:** bug, violação de segurança/privacidade, quebra de contrato, teste ausente em fluxo crítico ou regressão.
-   - **SUGESTÃO:** melhoria de clareza, simplificação, performance, acessibilidade ou manutenibilidade.
-3. **Interação por Perguntas com o Programador:**
+2. **Auditoria de Segurança Focada (`security-audit` — Condicional):**
+   - **Quando:** ao finalizar um **bloco de tarefas grandes** (3+ tarefas ou módulo completo), durante o **QA Final** ou sempre que a entrega tocar **áreas sensíveis** (auth, RBAC, pagamentos, uploads, PII/LGPD, criptografia ou segredos).
+   - **Modo:** executar a skill externa **`security-audit`** (Cloudflare) em modo focado/`pr-diff` sobre as alterações do bloco/entrega. Reservar o modo completo (`full`) para pedido explícito do desenvolvedor.
+   - **Se não estiver instalada:** pedir autorização ao desenvolvedor para executar `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` e registrar como **não executada** até a instalação.
+   - **Integração dos achados:** incorporar os resultados na classificação do item 4 (`confirmed` com impacto real → **BLOQUEANTE**; `needs_validation` ou melhoria preventiva → **SUGESTÃO** com evidência e recomendação).
+3. **Simulação de Uso no Navegador (telas importantes):**
+   - **Quando:** a entrega cria ou altera uma tela listada como crítica na Seção 1 do `AGENTS.md` ou, sem essa lista, uma tela de autenticação, cadastro, pagamento, envio/alteração de dados ou do fluxo principal do produto. Ajuste apenas visual em tela secundária segue só o checklist da seção 6.
+   - **Aja como usuário:** abra a aplicação no navegador, com o perfil de acesso real da tela, e chegue até ela pela navegação da interface. Clique, digite e envie como uma pessoa faria; não chame a API nem altere o estado da página por script para pular etapas.
+   - **Percorra o fluxo inteiro:** complete o objetivo do usuário do início ao fim e confirme que o resultado persiste (ex.: recarregar a página e conferir o registro salvo).
+   - **Depois, tente quebrar o fluxo:** campos vazios ou inválidos, clique duplo no envio, voltar e recarregar no meio do processo, lista vazia, falha de rede e acesso sem permissão, conforme se aplique à tela.
+   - **Observe como usuário e como técnico:** registre erros e também textos confusos, falta de feedback ou passos desnecessários. Aplique o checklist da seção 6 em mobile e desktop durante o percurso.
+   - **Limites:** somente ambiente local ou de teste, com dados fictícios. Não corrija código durante a simulação e não dispare efeitos externos reais (cobranças, e-mails, mensagens).
+   - **Se não for possível executar** (sem navegador, aplicação ou credencial de teste, ou com política manual no projeto): não declare a tela validada. Entregue o roteiro de passos ao desenvolvedor e registre a simulação como **não executada**.
+4. **Classificação dos Achados:**
+   - Achados da simulação incluem passos para reproduzir, resultado esperado, resultado obtido e, quando possível, captura de tela.
+   - **BLOQUEANTE:** bug, fluxo que o usuário não consegue concluir, violação de segurança/privacidade (incluindo achado `confirmed` do `security-audit`), quebra de contrato, teste ausente em fluxo crítico ou regressão.
+   - **SUGESTÃO:** melhoria de clareza, usabilidade, simplificação, performance, acessibilidade, manutenibilidade ou ponto `needs_validation` do `security-audit`.
+5. **Interação por Perguntas com o Programador:**
    - **Se encontrar erros ou oportunidades de melhoria, NÃO aplique alterações silenciosas fora do escopo.**
    - Apresente cada achado de forma objetiva e **pergunte ao programador o que deseja ajustar**, indicando sua recomendação técnica para cada ponto.
    - Aguarde a resposta do programador para aplicar apenas o que for aprovado.
-4. **Relato Final de Encerramento:**
-   - Informe claramente: o que foi implementado, arquivos alterados, testes executados (com resultados), testes **não** executados e eventuais pendências/limitações.
+   - Se a correção aprovada alterar um fluxo simulado, refaça a simulação do trecho afetado.
+6. **Relato Final de Encerramento:**
+   - Informe claramente: o que foi implementado, arquivos alterados, testes executados (com resultados), auditoria `security-audit` (executada com resumo ou motivo de não execução), fluxos simulados no navegador, o que **não** foi executado e eventuais pendências/limitações.
